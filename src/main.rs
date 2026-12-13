@@ -1,4 +1,4 @@
-use agent-export::cli;
+use agent_export::cli;
 
 fn main() {
     if let Err(error) = cli::run() {
