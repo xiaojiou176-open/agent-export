@@ -122,8 +122,3 @@ OpenClaw 这层当前保证的是：
 - plugin metadata 准备好了
 - bundle 内命令 / skill / `.mcp.json` 准备好了
 
-OpenClaw 这层当前不保证的是：
-
-- 自动发现你的 OpenClaw host 目录
-- repo 内直接完成宿主安装
-- host-specific runtime 已做 live proof

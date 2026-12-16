@@ -143,16 +143,6 @@ This packet teaches an agent how to:
 - repo-local host workflows that can launch a local stdio server
 - bundle/plugin flows that need a separate explanation packet
 
-## What this packet must not claim
-
-- no hosted archive platform
-- no listed-live Goose or agent-skill.co entry without fresh read-back
-- no listed-live OpenHands/extensions entry; that lane was closed rather than accepted
-- no Smithery listing yet; the current repo-root publish path is still blocked
-- no awesome-opencode project/resource claim; current cargo is still not honest for that lane
-- no full-CLI MCP parity
-- no change to the flagship quickstart-first primary surface
-
 ## In Plain English
 
 This packet is a **review envelope**, not a new homepage.
