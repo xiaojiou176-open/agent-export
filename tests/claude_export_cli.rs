@@ -43,7 +43,7 @@ fn exported_paths_with_extension(workspace_root: &Path, extension: &str) -> Vec<
 }
 
 fn build_claude_command(session_path: &Path, workspace_root: &Path) -> Command {
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("export")
         .arg("claude-code")
@@ -59,7 +59,7 @@ fn build_claude_command(session_path: &Path, workspace_root: &Path) -> Command {
 #[test]
 fn claude_code_requires_session_path() {
     let workspace = tempdir().expect("workspace");
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("export")
         .arg("claude-code")

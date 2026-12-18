@@ -109,6 +109,7 @@
 已落地：
 
 - `claude-code --session-path <PATH>`
+  - 从仓库根目录运行 `cargo build --locked --bin agent-export`，用 `target/debug/agent-export export claude-code --session-path <PATH> --format json` 读取会话。HTML 和 Markdown 沿用同一输入。若输出标记为 `degraded`，请保留原始会话及附件供核对。
 
 原因：
 
