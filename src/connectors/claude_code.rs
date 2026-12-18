@@ -291,6 +291,15 @@ impl ClaudeReplay {
 
         match get_string(record, "type").as_str() {
             "user" => self.handle_user_entry(record),
+            "attachment" => {
+                let Some(attachment) = record.get("attachment") else {
+                    return;
+                };
+                let origin = attachment.pointer("/origin/kind").and_then(Value::as_str);
+                if attachment["type"] == "queued_command" && origin.unwrap_or("human") == "human" {
+                    self.handle_prompt(record, attachment.get("prompt"), "attachment/prompt");
+                }
+            }
             "assistant" => self.handle_assistant_entry(record),
             "summary" => self.handle_summary_entry(record),
             "queue-operation" | "progress" => {}
@@ -349,11 +358,50 @@ impl ClaudeReplay {
             return;
         };
 
-        let content = message.get("content");
+        self.handle_prompt(record, message.get("content"), "message/content");
+    }
+
+    fn handle_prompt(
+        &mut self,
+        record: &Map<String, Value>,
+        content: Option<&Value>,
+        pointer: &str,
+    ) {
         let prompt_text = extract_user_text(content);
         let tool_results = extract_tool_results(content);
+        let image_blocks: Vec<_> = content
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .filter(|(_, block)| block["type"] == "image")
+            .map(|(i, _)| i)
+            .collect();
+        let context = ["isMeta", "isCompactSummary"]
+            .iter()
+            .any(|k| record.get(*k).and_then(Value::as_bool) == Some(true))
+            || !tool_results.is_empty()
+            || [
+                "<task-notification",
+                "<local-command",
+                "<command-",
+                "<cross-session-message",
+                "Base directory for this skill",
+                "This session is being continued",
+            ]
+            .iter()
+            .any(|prefix| prompt_text.starts_with(prefix))
+            || prompt_text.contains("Stop hook feedback");
 
-        if !prompt_text.is_empty() {
+        if context && !prompt_text.is_empty() {
+            self.ensure_round(record);
+            let id =
+                optional_string(record, "uuid").unwrap_or_else(|| self.next_item_id("context"));
+            self.push_item(ArchiveTurnItem::HookPrompt {
+                id,
+                fragments: vec![prompt_text],
+            });
+        } else if !context && (!prompt_text.is_empty() || !image_blocks.is_empty()) {
             self.flush_pending_tool_uses();
             self.start_new_round(record);
             if self.preview.is_none() || self.preview_from_summary {
@@ -362,10 +410,14 @@ impl ClaudeReplay {
             }
             let item_id =
                 optional_string(record, "uuid").unwrap_or_else(|| self.next_item_id("user"));
+            let images = image_blocks
+                .into_iter()
+                .map(|i| format!("claude-event:{item_id}#/{pointer}/{i}"))
+                .collect();
             self.push_item(ArchiveTurnItem::UserMessage {
                 id: item_id,
                 text: prompt_text,
-                images: Vec::new(),
+                images,
             });
         } else if !tool_results.is_empty() {
             self.ensure_round(record);
@@ -710,6 +762,32 @@ mod tests {
     use tempfile::tempdir;
 
     use super::discover_workspace_sessions;
+
+    #[test]
+    fn queued_human_input_and_inline_images_remain_distinct_from_context() {
+        use super::{ArchiveTurnItem, ClaudeReplay};
+        use serde_json::json;
+        let mut replay = ClaudeReplay::new();
+        for event in [
+            json!({"type":"user","uuid":"u","message":{"content":[{"type":"image"}]}}),
+            json!({"type":"user","isMeta":true,"message":{"content":"hook"}}),
+            json!({"type":"user","message":{"content":"<task-notification>status"}}),
+            json!({"type":"attachment","attachment":{"type":"queued_command","prompt":"reply"}}),
+            json!({"type":"attachment","attachment":{"type":"queued_command","prompt":"ignore","origin":{"kind":"agent"}}}),
+        ] {
+            replay.handle_entry(&event);
+        }
+        let out = replay.finish();
+        assert_eq!(out.rounds.len(), 2);
+        assert_eq!(out.rounds[0].items.len(), 3);
+        assert!(
+            matches!(&out.rounds[0].items[0], ArchiveTurnItem::UserMessage { images, .. }
+            if images == &["claude-event:u#/message/content/0"])
+        );
+        assert!(
+            matches!(&out.rounds[1].items[0], ArchiveTurnItem::UserMessage { text, .. } if text == "reply")
+        );
+    }
 
     #[cfg(unix)]
     #[test]

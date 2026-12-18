@@ -490,3 +490,20 @@ src/
 - integration evidence timeline/diff 已落地
 - local evidence decision plane / remediation studio 已落地
 - 未来扩展边界仍然保持收口
+
+## Optional local Toolkit handoff
+
+The personal launcher sets TOOLKIT_EXPORT_LOCAL=1. A file-backed Claude Code or
+local Codex CLI export then previews a reading package from the original source,
+writes the selected native format and asks the local Toolkit to retain the source,
+ZIP and pending receipt. A changed preview fails the handoff. The standalone
+binary keeps its native contract. App-server requests are outside this file path.
+TOOLKIT_EXPORT_PREVIEW=1 exercises the handoff without a Bronze registration.
+
+Claude queued human prompts are turns. Metadata, automatic notifications and
+summary context use hook prompts. Image references locate original event blocks,
+with the actual bytes in the original and Toolkit package. Native views remain
+degraded views of the event stream. They do not claim complete tool history.
+Local Codex rollouts may emit completed UserMessage and AgentMessage events.
+Adjacent mirrors of a legacy event are counted once. Identical messages in
+separate turns or in a repeated envelope are retained.
