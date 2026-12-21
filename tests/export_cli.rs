@@ -21,7 +21,7 @@ fn conversations_dir(workspace_root: &Path) -> PathBuf {
 }
 
 fn build_export_command(thread_id: &str, workspace_root: &Path) -> Command {
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("export")
         .arg("codex")
@@ -197,7 +197,7 @@ fn export_codex_html_marks_incomplete_when_resume_fallback_is_used() {
 
 #[test]
 fn workspace_conversations_requires_workspace_root() {
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("export")
         .arg("codex")

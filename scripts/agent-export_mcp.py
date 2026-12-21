@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
 import json
 import os
 import shlex
@@ -215,8 +217,8 @@ def tool_specs() -> list[dict[str, Any]]:
 
 def default_base_command() -> list[str]:
     for candidate in (
-        REPO_ROOT / "target" / "release" / "AgentExport",
-        REPO_ROOT / "target" / "debug" / "AgentExport",
+        REPO_ROOT / "target" / "release" / "agent-export",
+        REPO_ROOT / "target" / "debug" / "agent-export",
     ):
         if candidate.is_file() and os.access(candidate, os.X_OK):
             return [str(candidate)]
@@ -227,7 +229,7 @@ def default_base_command() -> list[str]:
         "--manifest-path",
         str(REPO_ROOT / "Cargo.toml"),
         "--bin",
-        "AgentExport",
+        "agent-export",
         "--",
     ]
 

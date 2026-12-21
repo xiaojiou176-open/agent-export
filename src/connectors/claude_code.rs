@@ -630,7 +630,7 @@ impl ClaudeReplay {
     }
 
     fn flush_pending_tool_uses(&mut self) {
-        let pending_ids = self.pending_tool_order.drain(..).collect::<Vec<_>>();
+        let pending_ids = std::mem::take(&mut self.pending_tool_order);
         for pending_id in pending_ids {
             let Some(pending) = self.pending_tool_uses.remove(&pending_id) else {
                 continue;

@@ -6,8 +6,7 @@ use anyhow::{Context, Result, bail};
 use serde_json::Value as JsonValue;
 use toml::{Table as TomlTable, Value as TomlValue};
 
-const MCP_SCRIPT_PLACEHOLDER: &str =
-    "/absolute/path/to/AgentExport/scripts/agent-export_mcp.py";
+const MCP_SCRIPT_PLACEHOLDER: &str = "/absolute/path/to/AgentExport/scripts/agent-export_mcp.py";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum IntegrationPlatform {
@@ -293,10 +292,7 @@ pub fn doctor_integration(request: &IntegrationDoctorRequest) -> Result<Integrat
         .filter_map(|path| fs::read_to_string(path).ok())
         .filter(|content| {
             content.contains(MCP_SCRIPT_PLACEHOLDER)
-                || contains_generic_launcher_reference(
-                    content,
-                    "AgentExport publish archive-index",
-                )
+                || contains_generic_launcher_reference(content, "AgentExport publish archive-index")
                 || contains_generic_launcher_reference(content, "AgentExport search semantic")
                 || contains_generic_launcher_reference(content, "AgentExport search hybrid")
         })
@@ -439,8 +435,7 @@ pub fn doctor_next_steps(outcome: &IntegrationDoctorOutcome) -> Vec<String> {
         IntegrationReadiness::Partial,
     ) {
         next_steps.push(
-            "Ensure `.mcp.json` parses and contains `mcpServers.AgentExport.command`."
-                .to_string(),
+            "Ensure `.mcp.json` parses and contains `mcpServers.AgentExport.command`.".to_string(),
         );
     }
 
@@ -520,7 +515,7 @@ fn bridge_script_path(repo_root: &Path) -> PathBuf {
 }
 
 fn resolve_launcher(repo_root: &Path) -> Result<LauncherSpec> {
-    if let Ok(current_bin) = std::env::var("CARGO_BIN_EXE_AgentExport") {
+    if let Ok(current_bin) = std::env::var("CARGO_BIN_EXE_agent-export") {
         let current_bin_path = PathBuf::from(&current_bin);
         if current_bin_path.is_file() {
             return Ok(LauncherSpec {
@@ -534,7 +529,7 @@ fn resolve_launcher(repo_root: &Path) -> Result<LauncherSpec> {
     let release_bin = repo_root
         .join("target")
         .join("release")
-        .join("AgentExport");
+        .join("agent-export");
     if release_bin.is_file() {
         return Ok(LauncherSpec {
             kind: "repo-local-release",
@@ -543,10 +538,7 @@ fn resolve_launcher(repo_root: &Path) -> Result<LauncherSpec> {
         });
     }
 
-    let debug_bin = repo_root
-        .join("target")
-        .join("debug")
-        .join("AgentExport");
+    let debug_bin = repo_root.join("target").join("debug").join("agent-export");
     if debug_bin.is_file() {
         return Ok(LauncherSpec {
             kind: "repo-local-debug",
@@ -565,7 +557,7 @@ fn resolve_launcher(repo_root: &Path) -> Result<LauncherSpec> {
                 "--manifest-path".to_string(),
                 repo_root.join("Cargo.toml").display().to_string(),
                 "--bin".to_string(),
-                "AgentExport".to_string(),
+                "agent-export".to_string(),
                 "--".to_string(),
             ],
         });
@@ -736,18 +728,16 @@ fn render_template(
 
 fn rewrite_launcher_commands(raw: &str, launcher: &LauncherSpec) -> String {
     let launcher_shell = launcher.shell_command();
-    raw.replace(
-        "AgentExport publish archive-index",
-        &format!("{launcher_shell} publish archive-index"),
-    )
-    .replace(
-        "AgentExport search semantic",
-        &format!("{launcher_shell} search semantic"),
-    )
-    .replace(
-        "AgentExport search hybrid",
-        &format!("{launcher_shell} search hybrid"),
-    )
+    let mut out = raw.to_string();
+    for subcmd in ["publish archive-index", "search semantic", "search hybrid"] {
+        let replacement = format!("{launcher_shell} {subcmd}");
+        let placeholder = format!("__LAUNCHER_CMD_{subcmd}__");
+        for prefix in ["AgentExport", "agent-export"] {
+            out = out.replace(&format!("{prefix} {subcmd}"), &placeholder);
+        }
+        out = out.replace(&placeholder, &replacement);
+    }
+    out
 }
 
 fn quote_shell_arg(value: &str) -> String {

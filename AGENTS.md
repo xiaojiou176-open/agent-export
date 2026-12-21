@@ -8,7 +8,7 @@
 1. **Direct Child Process Only (`docs/reference/host-safety-contract.md`)**: Spawn one directly owned app-server `std::process::Command` child and terminate only that `Child` handle in `Drop`. Keep process/host/desktop-control primitives (`killall`, `pkill`, `kill -9`, `process.kill`, `os.kill`, `killpg`, `osascript`, `System Events`, `AppleEvent`, `loginwindow`, `showForceQuitPanel`, `detached: true`/`.unref()`) out of runtime code.
 2. **Launcher Override Validation**: `--app-server-command` accepts direct executables and repo-owned test doubles only; `AppServerLaunchConfig::validate_host_safety()` rejects shell launchers (`sh`, `bash`, `zsh`, `open`, `powershell`), host-control utilities, and inline-eval flags (`python -c`, `node -e`) at both CLI parsing and spawn.
 3. **Live Host-Root Protection**: `integrate` and `onboard` materialize assets only into explicit safe targets and reject live host/global roots (`~/.codex`, `~/.claude*`, direct OpenClaw bundle/plugin roots).
-4. **Read-Only Doctor & Static Shells**: `doctor integrations` performs zero writes and never triggers a build when falling back to `cargo run` (reports conservative `partial`). Browser archive/reports/evidence shells and the stdio MCP bridge (`scripts/beamme_mcp.py`) stay read-only and never execute installs or mutations.
+4. **Read-Only Doctor & Static Shells**: `doctor integrations` performs zero writes and never triggers a build when falling back to `cargo run` (reports conservative `partial`). Browser archive/reports/evidence shells and the stdio MCP bridge (`scripts/agent-export_mcp.py`) stay read-only and never execute installs or mutations.
 
 ## Core Engineering & Truth Invariants
 

@@ -10,7 +10,7 @@
 - **Secondary Surfaces** (tracked alongside, not replacing the CLI front door):
   1. Local archive shell & reports shell
   2. Repo-owned integration pack (`integrate`, `doctor integrations`, `onboard`)
-  3. Read-only governance stdio MCP bridge (`scripts/beamme_mcp.py`)
+  3. Read-only governance stdio MCP bridge (`scripts/agent-export_mcp.py`)
 - **Scope Boundary**: Phase 30 permits a local-first GUI / Web UI Decision Desk (`AgentExport ui cockpit`). Hosted/remote semantic search, hosted publish, remote MCP servers, and browser-side execution remain explicit non-goals.
 
 ## Source, Format & Retrieval Semantics
@@ -37,7 +37,7 @@
 
 ## Integration Pack & Evidence Governance Semantics
 
-- **Launcher Resolution**: `scripts/beamme_mcp.py` resolves repo-local `target/release/AgentExport`, then `target/debug/AgentExport`, then `cargo run --manifest-path <repo>/Cargo.toml --bin AgentExport --`, unless explicitly overridden by `AGENT_EXPORT_BIN` / `AGENT_EXPORT_ARGS`.
+- **Launcher Resolution**: `scripts/agent-export_mcp.py` resolves repo-local `target/release/agent-export`, then `target/debug/agent-export`, then `cargo run --manifest-path <repo>/Cargo.toml --bin agent-export --`, unless explicitly overridden by `AGENT_EXPORT_BIN` / `AGENT_EXPORT_ARGS`.
 - **Target & Doctor Safety**:
   - `integrate` / `onboard` materialize repo-owned assets into explicit safe targets only and reject live host/global roots (`~/.codex`, `~/.claude*`, direct OpenClaw bundle/plugin roots).
   - `doctor integrations` stays strictly read-only, checks content drift, probes the launcher (reporting conservative `partial` if only `cargo run` fallback exists — never triggering a build), and validates platform-specific shapes (Codex `.codex/config.toml` `command/args`, Claude `.mcp.json` + `CLAUDE.md` + `.claude/commands/*.md`, OpenClaw manifests).

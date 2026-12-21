@@ -55,15 +55,14 @@ fn report_files(workspace_root: &Path) -> Vec<PathBuf> {
 
 fn maybe_model_dir() -> Option<PathBuf> {
     let path =
-        agent_export::core::semantic_search::FastEmbedSemanticEmbedder::default_model_dir()
-            .ok()?;
+        agent_export::core::semantic_search::FastEmbedSemanticEmbedder::default_model_dir().ok()?;
     path.is_dir().then_some(path)
 }
 
 #[test]
 fn semantic_search_requires_query() {
     let workspace = tempdir().expect("workspace");
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("search")
         .arg("semantic")
@@ -79,7 +78,7 @@ fn semantic_search_requires_query() {
 #[test]
 fn hybrid_search_requires_query() {
     let workspace = tempdir().expect("workspace");
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("search")
         .arg("hybrid")
@@ -97,7 +96,7 @@ fn semantic_search_errors_when_model_dir_is_missing() {
     let workspace = tempdir().expect("workspace");
     let missing_model_dir = workspace.path().join("missing-model");
 
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("search")
         .arg("semantic")
@@ -118,7 +117,7 @@ fn hybrid_search_errors_when_model_dir_is_missing() {
     let workspace = tempdir().expect("workspace");
     let missing_model_dir = workspace.path().join("missing-model");
 
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("search")
         .arg("hybrid")
@@ -136,7 +135,7 @@ fn hybrid_search_errors_when_model_dir_is_missing() {
 
 #[test]
 fn semantic_search_help_describes_embedding_based_retrieval() {
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command.arg("search").arg("semantic").arg("--help");
 
     command
@@ -151,7 +150,7 @@ fn semantic_search_help_describes_embedding_based_retrieval() {
 
 #[test]
 fn hybrid_search_help_describes_blended_retrieval() {
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command.arg("search").arg("hybrid").arg("--help");
 
     command
@@ -178,7 +177,7 @@ fn semantic_search_save_report_writes_html_report_when_model_assets_exist() {
         "How do I fix login issues in auth flow?",
     );
 
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("search")
         .arg("semantic")
@@ -218,7 +217,7 @@ fn hybrid_search_save_report_writes_html_report_when_model_assets_exist() {
         "How do I fix login issues in auth flow?",
     );
 
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("search")
         .arg("hybrid")
