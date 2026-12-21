@@ -5,7 +5,7 @@
 <h1 align="center">AgentExport</h1>
 
 <p align="center">
-  <strong>beam your agent config to any planet</strong>
+  <strong>A local archive and governance workbench for AI agent transcripts</strong>
 </p>
 
 <p align="center">
@@ -23,7 +23,11 @@
 
 ---
 
-AgentExport is a Rust workbench that exports your agent setup — skills, prompts, tools, modes — to every coding-agent surface in one shot. Configure once. Beam everywhere.
+AgentExport is a local-first archive and governance workbench for AI agent transcripts. Start with the [quickstart path](./docs/README.md), then use the [archive shell proof](./docs/archive-shell-proof.md) to see what the resulting records look like.
+
+## Release Shelf Truth
+
+A [published release](https://github.com/xiaojiou176-open/agent-export/releases) describes the tagged version. The docs on `main` describe repository-side truth and may include changes not in that release. For a visual overview, watch the [promo reel](./docs/promo-reel.md); the [launch kit](./docs/launch-kit.md) collects the media and captions.
 
 ```
 ┌──────────────────────────────────────┐

@@ -797,8 +797,7 @@ pub(crate) fn build_thread_archive_filename_stem(
     thread_display_name: Option<&str>,
     thread_id: &str,
 ) -> String {
-    let safe_workspace_name =
-        sanitize_filename_component(workspace_name.unwrap_or("AgentExport"));
+    let safe_workspace_name = sanitize_filename_component(workspace_name.unwrap_or("AgentExport"));
     let safe_thread_id =
         sanitize_filename_component(&thread_id.chars().take(8).collect::<String>());
     let safe_thread_display_name = normalize_optional_filename_component(thread_display_name)

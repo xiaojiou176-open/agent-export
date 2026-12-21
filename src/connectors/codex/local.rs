@@ -138,6 +138,7 @@ struct LocalReplay {
     rounds: Vec<ArchiveRound>,
     current_round: Option<ArchiveRound>,
     next_item_index: usize,
+    last_dialogue_completed: Option<bool>,
     thread_id: Option<String>,
     first_user_message: Option<String>,
     cwd: Option<PathBuf>,
@@ -151,6 +152,7 @@ impl LocalReplay {
             rounds: Vec::new(),
             current_round: None,
             next_item_index: 1,
+            last_dialogue_completed: None,
             thread_id: None,
             first_user_message: None,
             cwd: None,
@@ -217,25 +219,30 @@ impl LocalReplay {
             return;
         };
         match string_field(payload, "type").as_deref() {
-            Some("user_message") => {
-                let text = string_field(payload, "message").unwrap_or_default();
-                if self.first_user_message.is_none() && !text.trim().is_empty() {
-                    self.first_user_message = Some(text.clone());
-                }
-                let item_id = self.next_item_id();
-                self.push_item(ArchiveTurnItem::UserMessage {
-                    id: item_id,
-                    text,
-                    images: Vec::new(),
-                });
-            }
-            Some("agent_message") => {
-                let item_id = self.next_item_id();
-                self.push_item(ArchiveTurnItem::AssistantMessage {
-                    id: item_id,
-                    text: string_field(payload, "message").unwrap_or_default(),
-                    phase: string_field(payload, "phase"),
-                });
+            Some("user_message" | "agent_message") => self.dialogue(
+                payload,
+                payload["type"] == "user_message",
+                string_field(payload, "message").unwrap_or_default(),
+                false,
+            ),
+            Some("item_completed") => {
+                let Some(item) = payload.get("item").and_then(Value::as_object) else {
+                    return;
+                };
+                let user = match string_field(item, "type").as_deref() {
+                    Some("UserMessage") => true,
+                    Some("AgentMessage") => false,
+                    _ => return,
+                };
+                let text = item
+                    .get("content")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|part| part.get("text")?.as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                self.dialogue(item, user, text, true);
             }
             Some("turn_started") if self.current_round.is_none() => {
                 let turn_id = string_field(payload, "turn_id")
@@ -248,7 +255,7 @@ impl LocalReplay {
                 });
             }
             Some("turn_started") => {}
-            Some("turn_complete") => {
+            Some("turn_complete" | "task_complete") => {
                 if let Some(round) = self.current_round.as_mut() {
                     round.status = ArchiveTurnStatus::Completed;
                 }
@@ -300,6 +307,47 @@ impl LocalReplay {
             }
             _ => {}
         }
+    }
+
+    fn dialogue(&mut self, record: &Map<String, Value>, user: bool, text: String, completed: bool) {
+        let previous = self.current_round.as_ref().and_then(|r| r.items.last());
+        let mirrored = match previous {
+            Some(ArchiveTurnItem::UserMessage { text: last, .. }) => user && last == &text,
+            Some(ArchiveTurnItem::AssistantMessage { text: last, .. }) => !user && last == &text,
+            _ => false,
+        };
+        if mirrored && self.last_dialogue_completed == Some(!completed) {
+            self.last_dialogue_completed = None;
+            return;
+        }
+        let id = string_field(record, "id").unwrap_or_else(|| self.next_item_id());
+        if user {
+            if self.first_user_message.is_none() && !text.trim().is_empty() {
+                self.first_user_message = Some(text.clone());
+            }
+            let images = record
+                .get("content")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .enumerate()
+                .filter(|(_, part)| {
+                    matches!(
+                        part["type"].as_str(),
+                        Some("image" | "Image" | "input_image")
+                    )
+                })
+                .map(|(i, _)| format!("codex-event:{id}#/content/{i}"))
+                .collect();
+            self.push_item(ArchiveTurnItem::UserMessage { id, text, images });
+        } else {
+            self.push_item(ArchiveTurnItem::AssistantMessage {
+                id,
+                text,
+                phase: string_field(record, "phase"),
+            });
+        }
+        self.last_dialogue_completed = Some(completed);
     }
 
     fn handle_response_item(&mut self, payload: Option<&Value>) {
@@ -438,6 +486,25 @@ mod tests {
     use tempfile::tempdir;
 
     use super::resolve_rollout_path;
+
+    #[test]
+    fn completed_envelopes_preserve_repeated_messages_and_collapse_only_mirrors() {
+        use super::LocalReplay;
+        use serde_json::json;
+        let mut replay = LocalReplay::new();
+        for event in [
+            json!({"type":"user_message","message":"hello"}),
+            json!({"type":"item_completed","item":{"type":"UserMessage","content":[{"text":"hello"}]}}),
+            json!({"type":"item_completed","item":{"type":"AgentMessage","content":[{"text":"yes"}]}}),
+            json!({"type":"item_completed","item":{"type":"AgentMessage","content":[{"text":"yes"}]}}),
+            json!({"type":"task_complete"}),
+        ] {
+            replay.handle_event(Some(&event));
+        }
+        let out = replay.finish();
+        assert_eq!(out.rounds[0].items.len(), 3);
+        assert_eq!(out.first_user_message.as_deref(), Some("hello"));
+    }
 
     #[test]
     fn resolve_rollout_path_joins_relative_paths_under_codex_home() {

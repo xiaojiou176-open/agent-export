@@ -795,9 +795,7 @@ fn print_scaffold_status() {
     );
     println!("- Repository shape: source/core/output split with room for future connectors.");
     println!("- Real Codex export path: `AgentExport export codex --thread-id <id>`.");
-    println!(
-        "- Real Claude export path: `AgentExport export claude-code --session-path <path>`."
-    );
+    println!("- Real Claude export path: `AgentExport export claude-code --session-path <path>`.");
     println!("- Real JSON export path: add `--format json` to the existing export commands.");
     println!("- Real HTML export path: add `--format html` to the existing export commands.");
     println!(
@@ -1347,8 +1345,46 @@ fn print_doctor_check(check: &IntegrationDoctorCheck) {
     );
 }
 
+fn toolkit_capture(path: &std::path::Path, expected: Option<&str>) -> Result<serde_json::Value> {
+    let cli = dirs::home_dir()
+        .context("Missing home directory")?
+        .join(".local/bin/toolkit-export");
+    let mut cmd = std::process::Command::new(cli);
+    cmd.args(["capture", "--source", "E03", "--input"])
+        .arg(path);
+    if let Some(hash) = expected {
+        cmd.args(["--expect-output", hash]);
+    } else {
+        cmd.arg("--dry-run");
+    }
+    let result = cmd.output().context("Could not launch Toolkit Export")?;
+    if !result.status.success() {
+        bail!(
+            "Toolkit Export did not accept this snapshot ({})",
+            result.status
+        );
+    }
+    let reply: serde_json::Value = serde_json::from_slice(&result.stdout)?;
+    let record = &reply["record"];
+    if reply["ok"] != true || record["source_id"] != "E03" || !record["output_sha256"].is_string() {
+        bail!("Invalid Toolkit Export reply");
+    }
+    Ok(record.clone())
+}
+
 fn export_request(request: ExportRequest) -> Result<()> {
     let transcript = connectors::export(&request)?;
+    let local = std::env::var("TOOLKIT_EXPORT_LOCAL").as_deref() == Ok("1")
+        && !matches!(request.source, ExportSource::AppServer);
+    let snapshot = if local {
+        let path = transcript
+            .path
+            .as_deref()
+            .context("No source file for local capture")?;
+        Some((path, toolkit_capture(path, None)?))
+    } else {
+        None
+    };
     let exported_at = Utc::now().to_rfc3339();
     let archive_title = transcript.archive_title(&request.output_target);
     let outcome = match request.format {
@@ -1390,6 +1426,18 @@ fn export_request(request: ExportRequest) -> Result<()> {
             )?
         }
     };
+    if let Some((path, preview)) = snapshot {
+        if std::env::var("TOOLKIT_EXPORT_PREVIEW").as_deref() == Ok("1") {
+            println!("Toolkit preview {}", preview["output_sha256"]);
+        } else {
+            let saved = toolkit_capture(path, preview["output_sha256"].as_str())
+                .context("Native export preserved. Toolkit registration failed")?;
+            let archive = saved["archive"]
+                .as_str()
+                .context("Missing Toolkit archive")?;
+            println!("Toolkit reading ZIP {archive}");
+        }
+    }
     let ai_summary_outcome = if request.ai_summary.enabled {
         Some(generate_ai_summary_with_options(
             &AiSummaryRequest {

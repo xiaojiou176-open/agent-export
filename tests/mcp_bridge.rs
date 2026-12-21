@@ -15,15 +15,15 @@ fn mcp_script_path() -> PathBuf {
         .join("agent-export_mcp.py")
 }
 
-fn agent-export_bin() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_AgentExport"))
+fn agent_export_bin() -> PathBuf {
+    PathBuf::from(env!("CARGO_BIN_EXE_agent-export"))
 }
 
 fn repo_local_debug_bin() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("target")
         .join("debug")
-        .join("AgentExport")
+        .join("agent-export")
 }
 
 fn write_message(stdin: &mut impl Write, value: &Value) {
@@ -106,7 +106,7 @@ fn mcp_bridge_lists_tools_and_can_publish_archive_index() {
     let workspace = tempdir().expect("workspace");
     let mut child = Command::new(python_command())
         .arg(mcp_script_path())
-        .env("AGENT_EXPORT_BIN", agent-export_bin())
+        .env("AGENT_EXPORT_BIN", agent_export_bin())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -202,7 +202,7 @@ fn mcp_bridge_reads_integration_evidence_tools() {
     let workspace = tempdir().expect("workspace");
     let target = workspace.path().join("codex-pack");
 
-    let onboard = Command::new(agent-export_bin())
+    let onboard = Command::new(agent_export_bin())
         .current_dir(workspace.path())
         .args([
             "onboard",
@@ -221,7 +221,7 @@ fn mcp_bridge_reads_integration_evidence_tools() {
     )
     .expect("break codex config");
 
-    let doctor = Command::new(agent-export_bin())
+    let doctor = Command::new(agent_export_bin())
         .current_dir(workspace.path())
         .args([
             "doctor",
@@ -264,7 +264,7 @@ fn mcp_bridge_reads_integration_evidence_tools() {
         (&report_jsons[1], &report_jsons[0])
     };
 
-    let baseline_promote = Command::new(agent-export_bin())
+    let baseline_promote = Command::new(agent_export_bin())
         .current_dir(workspace.path())
         .args([
             "evidence",
@@ -281,7 +281,7 @@ fn mcp_bridge_reads_integration_evidence_tools() {
         .expect("seed baseline");
     assert!(baseline_promote.status.success(), "{baseline_promote:?}");
 
-    let promote_attempt = Command::new(agent-export_bin())
+    let promote_attempt = Command::new(agent_export_bin())
         .current_dir(workspace.path())
         .args([
             "evidence",
@@ -299,7 +299,7 @@ fn mcp_bridge_reads_integration_evidence_tools() {
 
     let mut child = Command::new(python_command())
         .arg(mcp_script_path())
-        .env("AGENT_EXPORT_BIN", agent-export_bin())
+        .env("AGENT_EXPORT_BIN", agent_export_bin())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -613,7 +613,7 @@ fn mcp_bridge_reads_governance_tools() {
     let workspace = tempdir().expect("workspace");
     let target = workspace.path().join("codex-pack");
 
-    let onboard = Command::new(agent-export_bin())
+    let onboard = Command::new(agent_export_bin())
         .current_dir(workspace.path())
         .args([
             "onboard",
@@ -631,7 +631,7 @@ fn mcp_bridge_reads_governance_tools() {
         .next()
         .expect("baseline report");
 
-    let baseline_promote = Command::new(agent-export_bin())
+    let baseline_promote = Command::new(agent_export_bin())
         .current_dir(workspace.path())
         .args([
             "evidence",
@@ -650,7 +650,7 @@ fn mcp_bridge_reads_governance_tools() {
         .expect("baseline promote");
     assert!(baseline_promote.status.success(), "{baseline_promote:?}");
 
-    let onboard_again = Command::new(agent-export_bin())
+    let onboard_again = Command::new(agent_export_bin())
         .current_dir(workspace.path())
         .args([
             "onboard",
@@ -668,7 +668,7 @@ fn mcp_bridge_reads_governance_tools() {
         .find(|path| path != &baseline)
         .expect("candidate report");
 
-    let promote = Command::new(agent-export_bin())
+    let promote = Command::new(agent_export_bin())
         .current_dir(workspace.path())
         .args([
             "evidence",
@@ -684,7 +684,7 @@ fn mcp_bridge_reads_governance_tools() {
 
     let mut child = Command::new(python_command())
         .arg(mcp_script_path())
-        .env("AGENT_EXPORT_BIN", agent-export_bin())
+        .env("AGENT_EXPORT_BIN", agent_export_bin())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()

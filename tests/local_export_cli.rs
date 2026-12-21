@@ -54,7 +54,7 @@ fn exported_paths_with_extension(workspace_root: &Path, extension: &str) -> Vec<
 }
 
 fn build_local_command(workspace_root: &Path) -> Command {
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("export")
         .arg("codex")
@@ -68,7 +68,7 @@ fn build_local_command(workspace_root: &Path) -> Command {
 }
 
 fn build_app_server_command(thread_id: &str, workspace_root: &Path) -> Command {
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("export")
         .arg("codex")
@@ -86,7 +86,7 @@ fn build_app_server_command(thread_id: &str, workspace_root: &Path) -> Command {
 }
 
 fn build_claude_command(session_path: &Path, workspace_root: &Path) -> Command {
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("export")
         .arg("claude-code")
@@ -426,7 +426,7 @@ fn local_source_rejects_both_thread_id_and_rollout_path() {
 #[test]
 fn app_server_source_rejects_rollout_path() {
     let workspace = tempdir().expect("workspace");
-    let mut command = Command::cargo_bin("AgentExport").expect("binary should build");
+    let mut command = Command::cargo_bin("agent-export").expect("binary should build");
     command
         .arg("export")
         .arg("codex")
