@@ -271,12 +271,8 @@ fn ai_summary_capture_paths(thread_id: &str) -> (PathBuf, PathBuf) {
         .collect::<String>();
     let root = std::env::temp_dir();
     (
-        root.join(format!(
-            "AgentExport-ai-summary-{slug}-{stamp}.stdout.log"
-        )),
-        root.join(format!(
-            "AgentExport-ai-summary-{slug}-{stamp}.stderr.log"
-        )),
+        root.join(format!("AgentExport-ai-summary-{slug}-{stamp}.stdout.log")),
+        root.join(format!("AgentExport-ai-summary-{slug}-{stamp}.stderr.log")),
     )
 }
 

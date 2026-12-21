@@ -795,9 +795,7 @@ fn print_scaffold_status() {
     );
     println!("- Repository shape: source/core/output split with room for future connectors.");
     println!("- Real Codex export path: `AgentExport export codex --thread-id <id>`.");
-    println!(
-        "- Real Claude export path: `AgentExport export claude-code --session-path <path>`."
-    );
+    println!("- Real Claude export path: `AgentExport export claude-code --session-path <path>`.");
     println!("- Real JSON export path: add `--format json` to the existing export commands.");
     println!("- Real HTML export path: add `--format html` to the existing export commands.");
     println!(

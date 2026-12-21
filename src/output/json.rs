@@ -247,11 +247,8 @@ mod tests {
 
     #[test]
     fn render_json_document_wraps_transcript_with_export_metadata() {
-        let document = render_json_document(
-            &sample_transcript(),
-            "AgentExport",
-            "2026-04-05T00:00:00Z",
-        );
+        let document =
+            render_json_document(&sample_transcript(), "AgentExport", "2026-04-05T00:00:00Z");
 
         assert_eq!(document["schema_version"], 1);
         assert_eq!(document["format"], "json");
@@ -264,11 +261,8 @@ mod tests {
 
     #[test]
     fn render_json_document_keeps_tool_call_kind_tags() {
-        let document = render_json_document(
-            &sample_transcript(),
-            "AgentExport",
-            "2026-04-05T00:00:00Z",
-        );
+        let document =
+            render_json_document(&sample_transcript(), "AgentExport", "2026-04-05T00:00:00Z");
 
         assert_eq!(
             document["transcript"]["rounds"][0]["items"][1]["kind"],
